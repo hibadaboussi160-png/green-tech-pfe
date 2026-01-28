@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>GREEN TECH | Pro Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #020617; color: white; font-family: sans-serif; height: 100vh; display: flex; padding: 20px; gap: 20px; overflow: hidden; }
+        .glass { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .page { display: none; width: 100%; height: 100%; flex-direction: column; gap: 20px; }
+        .page.active { display: flex; animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .nav-link { cursor: pointer; padding: 15px; border-radius: 12px; transition: 0.3s; color: #64748b; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .nav-link.active { background: #10b981; color: white; }
+        .map-mock { flex: 1; border-radius: 20px; border: 2px solid #10b981; background: url('https://www.esa.int/var/esa/storage/images/esa_multimedia/images/2022/03/earth_from_space_satellite_view/24012587-1-eng-GB/Earth_from_space_satellite_view_pillars.jpg') center/cover; position: relative; }
+    </style>
+</head>
+<body>
+
+    <aside class="w-64 glass p-6 flex flex-col">
+        <h1 class="text-2xl font-black text-emerald-500 text-center mb-10 italic">GREEN TECH</h1>
+        <nav class="flex-1 space-y-3">
+            <div onclick="showP('d', this)" class="nav-link active"><i class="fas fa-home"></i> Dashboard</div>
+            <div onclick="showP('c', this)" class="nav-link"><i class="fas fa-tint"></i> Control</div>
+            <div onclick="showP('m', this)" class="nav-link"><i class="fas fa-satellite"></i> Map Satellite</div>
+        </nav>
+        <div class="p-4 glass text-center text-emerald-400 font-mono" id="clock">00:00:00</div>
+    </aside>
+
+    <main class="flex-1">
+        <div id="d" class="page active">
+            <div class="grid grid-cols-3 gap-6">
+                <div class="glass p-6 border-l-4 border-yellow-500">
+                    <p class="text-xs text-slate-400 uppercase">Température</p>
+                    <p class="text-4xl font-black mt-2">14°C</p>
+                </div>
+                <div class="glass p-6 border-l-4 border-emerald-500">
+                    <p class="text-xs text-slate-400 uppercase">Soil Moisture</p>
+                    <p id="moist" class="text-4xl font-black text-emerald-500 mt-2">65%</p>
+                </div>
+                <div class="glass p-6 border-l-4 border-blue-500">
+                    <p class="text-xs text-slate-400 uppercase">Status</p>
+                    <p id="stat-text" class="text-xl font-bold mt-2">Monitoring</p>
+                </div>
+            </div>
+            <div class="flex-1 glass mt-6 flex flex-col items-center justify-center border-dashed border-2 border-slate-700">
+                <i class="fas fa-chart-area text-9xl text-slate-800"></i>
+                <p class="text-slate-600 font-bold mt-4">REAL-TIME DATA STREAM ACTIVE</p>
+            </div>
+        </div>
+
+        <div id="c" class="page">
+            <div class="glass h-full flex flex-col items-center justify-center">
+                <div id="pump" class="w-48 h-48 rounded-full bg-red-600 flex items-center justify-center text-6xl shadow-2xl transition-all duration-700">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <p id="pump-status" class="mt-10 text-3xl font-black text-red-500">STANDBY</p>
+            </div>
+        </div>
+
+        <div id="m" class="page">
+            <div class="map-mock">
+                <div style="position:absolute; top:30%; left:45%;" class="text-center">
+                    <i class="fas fa-tree text-emerald-400 text-7xl drop-shadow-lg"></i>
+                    <div class="bg-black/80 p-2 rounded border border-emerald-500 text-xs mt-2 map-v">65%</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let soil = 65;
+        let watering = false;
+
+        function showP(id, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+            if(watering) {
+                soil += 0.5; if(soil >= 80) watering = false;
+            } else {
+                soil -= 0.1; if(soil <= 50) watering = true;
+            }
+            document.getElementById('moist').innerText = Math.round(soil) + "%";
+            document.querySelectorAll('.map-v').forEach(v => v.innerText = Math.round(soil) + "%");
+            
+            const p = document.getElementById('pump');
+            const s = document.getElementById('pump-status');
+            const st = document.getElementById('stat-text');
+            if(watering) {
+                p.classList.replace('bg-red-600', 'bg-emerald-500');
+                s.innerText = "WATERING..."; s.classList.replace('text-red-500', 'text-emerald-500');
+                st.innerText = "Active"; st.classList.add('text-emerald-500');
+            } else {
+                p.classList.replace('bg-emerald-500', 'bg-red-600');
+                s.innerText = "STANDBY"; s.classList.replace('text-emerald-500', 'text-red-500');
+                st.innerText = "Monitoring"; st.classList.remove('text-emerald-500');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
